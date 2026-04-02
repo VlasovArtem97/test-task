@@ -1,0 +1,35 @@
+server:
+  port: ${CONFIG_SERVER_INTERNAL_PORT:8888}
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: ${SPRING_CLOUD_CONFIG_SERVER_NATIVE:native}
+  cloud:
+    config:
+      server:
+        native:
+          searchLocations: ${SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS:file:/config/core,file:/config/infra}
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://eureka-server:8761/eureka/}
+  instance:
+    preferIpAddress: true
+    instance-id: "${spring.application.name}:${random.value}"
+    leaseRenewalIntervalInSeconds: 10
+    leaseExpirationDurationInSeconds: 30
+
+logging:
+  file:
+    name: ${PATH_LOGGING_FILE:/infra/config-server/logs}/application.log
+  level:
+    org.springframework.cloud.config.server: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics

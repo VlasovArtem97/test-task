@@ -1,0 +1,139 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16.1
+    container_name: bank-account-db
+    ports:
+      - "${DB_EXTERNAL_PORT:-6543}:${DB_INTERNAL_PORT:-5432}"
+    volumes:
+      - bank_db:${CONTAINER_DATA_PATH_DB:-/var/lib/postgresql/data}
+    environment:
+      - POSTGRES_DB=${DB_NAME:-bank_account_db}
+      - POSTGRES_USER=${DB_USER:-admin}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-admin}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-admin} -d ${DB_NAME:-bank_account_db}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  eureka-server:
+    build:
+      context: .
+      dockerfile: ./infra/discovery-server/Dockerfile
+    container_name: eureka
+    ports:
+      - "${EUREKA_EXTERNAL_PORT:-8761}:${EUREKA_INTERNAL_PORT:-8761}"
+    volumes:
+      - ${HOST_PATH_LOGS_EUREKA:-./logs/eureka-server}:${CONTAINER_PATH_LOGS_EUREKA:-/infra/eureka-server/logs}
+    environment:
+      - SERVER_PORT=${EUREKA_INTERNAL_PORT:-8761}
+      - PATH_LOGGING_FILE=${CONTAINER_PATH_LOGS_EUREKA:-/infra/eureka-server/logs}
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "${TEST_ACTUATOR_EUREKA:-http://localhost:8761/actuator/health}" ]
+      interval: 10s
+      retries: 5
+
+  config-server:
+    build:
+      context: .
+      dockerfile: ./infra/config-server/Dockerfile
+    container_name: config-server
+    ports:
+      - "${CONFIG_SERVER_EXTERNAL_PORT:-8888}:${CONFIG_SERVER_INTERNAL_PORT:-8888}"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    volumes:
+      - ${HOST_PATH_CONFIG:-./infra/config-server/src/main/resources/config}:${CONTAINER_PATH_CONFIG:-/config}
+      - ${HOST_PATH_LOGS_CONFIG:-./logs/config-server}:${CONTAINER_PATH_LOGS_CONFIG:-/infra/config-server/logs}
+    environment:
+      - SPRING_PROFILES_ACTIVE=${YAML_PROFILE_CONFIG:-native,docker}
+      - SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS=${CONFIG_SEARCH_LOCATIONS:-file:/config/core,file:/config/infra}
+      - PATH_LOGGING_FILE=${CONTAINER_PATH_LOGS_CONFIG:-/infra/config-server/logs}
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_URL_CONFIG:-http://eureka-server:8761/eureka/}
+      - SPRING_CLOUD_CONFIG_SERVER_NATIVE=${CONFIG_SERVER_NATIVE:-native}
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "${TEST_ACTUATOR_CONFIG:-http://localhost:8888/actuator/health}" ]
+      interval: 10s
+      retries: 5
+
+  bank-account-service:
+    build:
+      context: .
+      dockerfile: ./core/bank-account/Dockerfile
+    image: bank-account-service
+    depends_on:
+      db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=${YAML_PROFILE_ACCOUNT_SERVICE:-docker}
+      - SERVER_PORT=${SERVER_PORT_ACCOUNT_SERVICE:-0}
+      - SPRING_CLOUD_CONFIG_DISCOVERY_ENABLED=${ACCOUNT_SERVICE_EUREKA_ENABLED:-true}
+      - SPRING_CLOUD_CONFIG_DISCOVERY_SERVICE_ID=${ACCOUNT_SERVICE_CONFIG_SERVER_DISCOVERY_ID:-config-server}
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_URL_ACCOUNT_SERVICE:-http://eureka-server:8761/eureka/}
+      - SPRING_DATASOURCE_URL=${DATASOURCE_URL:-jdbc:postgresql://db:5432/bank_account_db}
+      - SPRING_DATASOURCE_DRIVER=${DATASOURCE_DRIVER:-org.postgresql.Driver}
+      - SPRING_CLOUD_CONFIG_FAIL_FAST=${ACCOUNT_SERVICE_CONFIG_FAIL_FAST:-true}
+      - SPRING_CLOUD_CONFIG_RETRY_MAX_ATTEMPTS=${ACCOUNT_SERVICE_CONFIG_RETRY_MAX_ATTEMPTS:-6}
+      - SPRING_CLOUD_CONFIG_RETRY_INTERVAL=${ACCOUNT_SERVICE_CONFIG_RETRY_INTERVAL:-1000}
+      - SPRING_CLOUD_CONFIG_RETRY_MAX_INTERVAL=${ACCOUNT_SERVICE_CONFIG_RETRY_MAX_INTERVAL:-6000}
+      - EUREKA_PREFER_IP_ADDRESS=${ACCOUNT_SERVICE_EUREKA_PREFER_IP_ADDRESS:-true}
+      - EUREKA_LEASE_RENEWAL_INTERVAL=${ACCOUNT_SERVICE_EUREKA_LEASE_RENEWAL_INTERVAL:-10}
+      - EUREKA_LEASE_EXPIRATION_DURATION=${ACCOUNT_SERVICE_EUREKA_LEASE_EXPIRATION_DURATION:-30}
+      - SPRING_DATASOURCE_MAXIMUM_POOL_SIZE=${ACCOUNT_SERVICE_DATASOURCE_MAXIMUM_POOL_SIZE:-20}
+      - SPRING_DATASOURCE_MINIMUM_IDLE=${ACCOUNT_SERVICE_DATASOURCE_MINIMUM_IDLE:-5}
+      - SPRING_DATASOURCE_CONNECTION_TIMEOUT=${ACCOUNT_SERVICE_DATASOURCE_CONNECTION_TIMEOUT:-30000}
+      - SPRING_DATASOURCE_IDLE_TIMEOUT=${ACCOUNT_SERVICE_DATASOURCE_IDLE_TIMEOUT:-600000}
+      - SPRING_DATASOURCE_MAX_LIFETIME=${ACCOUNT_SERVICE_DATASOURCE_MAX_LIFETIME:-180000}
+      - SPRING_DATASOURCE_LIQUIBASE_ENABLED=${ACCOUNT_SERVICE_DATASOURCE_LIQUIBASE_ENABLED:-true}
+      - SPRING_DATASOURCE_LIQUIBASE_CHANGE_LOG=${ACCOUNT_SERVICE_DATASOURCE_LIQUIBASE_CHANGE_LOG:-classpath:db/changelog/account-schema.yaml}
+      - SPRING_JPA_HIBERNATE_DDK_AUTO=${ACCOUNT_SERVICE_JPA_HIBERNATE_DDK_AUTO:-validate}
+      - PATH_LOGS_ACCOUNT_SERVICE=${CONTAINER_PATH_LOGS_ACCOUNT_SERVICE:-/core/bank-account-service/logs}
+    volumes:
+      - ${HOST_PATH_LOGS_ACCOUNT_SERVICE:-./logs/bank-account-service}:${CONTAINER_PATH_LOGS_ACCOUNT_SERVICE:-/core/bank-account-service/logs}
+
+  gateway-server:
+    build:
+      context: .
+      dockerfile: ./infra/gateway-server/Dockerfile
+    container_name: gateway
+    ports:
+      - "${GATEWAY_SERVER_EXTERNAL_PORT:-8080}:${GATEWAY_SERVER_INTERNAL_PORT:-8080}"
+    volumes:
+      - ${HOST_PATH_LOGS_GATEWAY:-./logs/gateway-server}:${CONTAINER_PATH_LOGS_GATEWAY:-/infra/gateway-server/logs}
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=${YAML_PROFILE_GATEWAY:-docker}
+      - SERVER_PORT=${GATEWAY_SERVER_INTERNAL_PORT:-8080}
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_URL_GATEWAY:-http://eureka-server:8761/eureka/}
+      - SPRING_CLOUD_CONFIG_DISCOVERY_ENABLED=${GATEWAY_EUREKA_ENABLED:-true}
+      - SPRING_CLOUD_CONFIG_DISCOVERY_SERVICE_ID=${GATEWAY_CONFIG_SERVER_DISCOVERY_ID:-config-server}
+      - SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_ENABLED=${GATEWAY_DISCOVERY_LOCATOR_ENABLED:-true}
+      - SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_RETRIES=${GATEWAY_DEFAULTFILTER_RETRY_RETRIES:-3}
+      - SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_SERIES=${GATEWAY_DEFAULTFILTER_RETRY_SERIES:-SERVER_ERROR}
+      - SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_STATUSES=${GATEWAY_DEFAULTFILTER_RETRY_STATUSES:-BAD_GATEWAY, SERVICE_UNAVAILABLE, NOT_FOUND}
+      - SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_METHODS=${GATEWAY_DEFAULTFILTER_RETRY_METHODS:-GET}
+      - SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_FIRSTBACKOFF=${GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_FIRSTBACKOFF:-50ms}
+      - SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_MAXBACKOFF=${GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_MAXBACKOFF:-500ms}
+      - SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_FACTOR=${GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_FACTOR:-2}
+      - SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_BASEDONPREVIOUSVALUE=${GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_BASEDONPREVIOUSVALUE:-true}
+      - PATH_LOGS_GATEWAY_SERVER=${CONTAINER_PATH_LOGS_GATEWAY:-/infra/gateway-server/logs}
+      - SPRING_CLOUD_CONFIG_FAIL_FAST=${GATEWAY_SERVER_CONFIG_FAIL_FAST:-true}
+      - SPRING_CLOUD_CONFIG_RETRY_MAX_ATTEMPTS=${GATEWAY_SERVER_CONFIG_RETRY_MAX_ATTEMPTS:-6}
+      - SPRING_CLOUD_CONFIG_RETRY_INTERVAL=${GATEWAY_SERVER_CONFIG_RETRY_INTERVAL:-1000}
+      - SPRING_CLOUD_CONFIG_RETRY_MAX_INTERVAL=${GATEWAY_SERVER_CONFIG_RETRY_MAX_INTERVAL:-6000}
+      - EUREKA_PREFER_IP_ADDRESS=${GATEWAY_SERVER_EUREKA_PREFER_IP_ADDRESS:-true}
+      - EUREKA_LEASE_RENEWAL_INTERVAL=${GATEWAY_SERVER_EUREKA_LEASE_RENEWAL_INTERVAL:-10}
+      - EUREKA_LEASE_EXPIRATION_DURATION=${GATEWAY_SERVER_EUREKA_LEASE_EXPIRATION_DURATION:-30}
+volumes:
+  bank_db:

@@ -1,0 +1,43 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: ${SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_ENABLED:true}
+      defaultFilters:
+        - name: Retry
+          args:
+            retries: ${SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_RETRIES:3}
+            series: ${GATEWAY_DEFAULTFILTER_RETRY_SERIES:SERVER_ERROR}
+            statuses: ${SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_STATUSES:BAD_GATEWAY, SERVICE_UNAVAILABLE, NOT_FOUND}
+            methods: ${SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_METHODS:GET}
+            backoff:
+              firstBackoff: ${SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_FIRSTBACKOFF:50ms}
+              maxBackoff: ${SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_MAXBACKOFF:500ms}
+              factor: ${SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_FACTOR:2}
+              basedOnPreviousValue: ${SPRING_CLOUD_GATEWAY_DEFAULTFILTER_RETRY_BACKOFF_BASEDONPREVIOUSVALUE:true}
+
+      routes:
+        - id: account_service_route
+          uri: lb://bank-account-service
+          predicates:
+            - Path=/api/v1/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      enabled: true
+
+logging:
+  file:
+    name: ${PATH_LOGS_GATEWAY_SERVER:/infra/gateway-server/logs}/application.log
+  level:
+    org.springframework.cloud.gateway: DEBUG
+

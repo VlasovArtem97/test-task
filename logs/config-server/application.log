@@ -1,0 +1,47 @@
+2026-04-02T00:13:06.691Z  INFO 1 --- [config-server] [main] server.config.ConfigApp                  : Starting ConfigApp v1.0-SNAPSHOT using Java 21.0.10 with PID 1 (/app/app.jar started by root in /app)
+2026-04-02T00:13:06.705Z  INFO 1 --- [config-server] [main] server.config.ConfigApp                  : The following 2 profiles are active: "native", "docker"
+2026-04-02T00:13:16.977Z  INFO 1 --- [config-server] [main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=5a892069-a602-375a-95b9-1e0577a1a860
+2026-04-02T00:13:17.371Z  WARN 1 --- [config-server] [main] trationDelegate$BeanPostProcessorChecker : Bean 'org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig' of type [org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [lbRestClientPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-04-02T00:13:17.396Z  WARN 1 --- [config-server] [main] trationDelegate$BeanPostProcessorChecker : Bean 'deferringLoadBalancerInterceptor' of type [org.springframework.cloud.client.loadbalancer.DeferringLoadBalancerInterceptor] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [lbRestClientPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.
+2026-04-02T00:13:18.814Z  INFO 1 --- [config-server] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8888 (http)
+2026-04-02T00:13:18.864Z  INFO 1 --- [config-server] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-04-02T00:13:18.865Z  INFO 1 --- [config-server] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.30]
+2026-04-02T00:13:19.249Z  INFO 1 --- [config-server] [main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-04-02T00:13:19.264Z  INFO 1 --- [config-server] [main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 12326 ms
+2026-04-02T00:13:29.904Z  INFO 1 --- [config-server] [main] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestTemplate.
+2026-04-02T00:13:30.790Z  WARN 1 --- [config-server] [main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-04-02T00:13:30.834Z  INFO 1 --- [config-server] [main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-04-02T00:13:31.080Z  INFO 1 --- [config-server] [main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
+2026-04-02T00:13:31.198Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
+2026-04-02T00:13:31.223Z  INFO 1 --- [config-server] [main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-04-02T00:13:31.258Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-04-02T00:13:31.258Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-04-02T00:13:31.259Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-04-02T00:13:31.260Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-04-02T00:13:31.262Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-04-02T00:13:31.263Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-04-02T00:13:31.264Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-04-02T00:13:35.419Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-04-02T00:13:35.423Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 10
+2026-04-02T00:13:35.432Z  INFO 1 --- [config-server] [main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
+2026-04-02T00:13:35.438Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1775088815436 with initial instances count: 0
+2026-04-02T00:13:35.449Z  INFO 1 --- [config-server] [main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application CONFIG-SERVER with eureka with status UP
+2026-04-02T00:13:35.453Z  INFO 1 --- [config-server] [main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1775088815453, current=UP, previous=STARTING]
+2026-04-02T00:13:35.469Z  INFO 1 --- [config-server] [DiscoveryClient-InstanceInfoReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_CONFIG-SERVER/config-server:0eac9b5918f9e983de74e3d0cea3f27c: registering service...
+2026-04-02T00:13:35.526Z  INFO 1 --- [config-server] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8888 (http) with context path '/'
+2026-04-02T00:13:35.546Z  INFO 1 --- [config-server] [main] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 8888
+2026-04-02T00:13:35.729Z  INFO 1 --- [config-server] [main] server.config.ConfigApp                  : Started ConfigApp in 36.589 seconds (process running for 45.112)
+2026-04-02T00:13:36.682Z  INFO 1 --- [config-server] [DiscoveryClient-InstanceInfoReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_CONFIG-SERVER/config-server:0eac9b5918f9e983de74e3d0cea3f27c - registration status: 204
+2026-04-02T00:13:45.825Z  INFO 1 --- [config-server] [tomcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-04-02T00:13:45.837Z  INFO 1 --- [config-server] [tomcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-04-02T00:13:45.840Z  INFO 1 --- [config-server] [tomcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-04-02T00:14:06.593Z  INFO 1 --- [config-server] [DiscoveryClient-CacheRefreshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-04-02T00:14:06.595Z  INFO 1 --- [config-server] [DiscoveryClient-CacheRefreshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-04-02T00:14:06.596Z  INFO 1 --- [config-server] [DiscoveryClient-CacheRefreshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-04-02T00:14:06.604Z  INFO 1 --- [config-server] [DiscoveryClient-CacheRefreshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-04-02T00:14:06.606Z  INFO 1 --- [config-server] [DiscoveryClient-CacheRefreshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-04-02T00:14:06.612Z  INFO 1 --- [config-server] [DiscoveryClient-CacheRefreshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-04-02T00:14:06.614Z  INFO 1 --- [config-server] [DiscoveryClient-CacheRefreshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-04-02T00:14:06.754Z  INFO 1 --- [config-server] [DiscoveryClient-CacheRefreshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-04-02T00:14:20.209Z  INFO 1 --- [config-server] [tomcat-handler-6] o.s.c.c.s.e.NativeEnvironmentRepository  : Adding property source: Config resource 'file [/config/core/bank-account-service-docker.yaml]' via location 'file:/config/core/'
+2026-04-02T00:14:20.364Z  INFO 1 --- [config-server] [tomcat-handler-7] o.s.c.c.s.e.NativeEnvironmentRepository  : Adding property source: Config resource 'file [/config/infra/gateway-server-docker.yaml]' via location 'file:/config/infra/'

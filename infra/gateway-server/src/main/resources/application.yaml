@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: gateway-server
+  config:
+    import: "configserver:"
+  cloud:
+    config:
+      discovery:
+        enabled: ${SPRING_CLOUD_CONFIG_DISCOVERY_ENABLED:true}
+        serviceId: ${SPRING_CLOUD_CONFIG_DISCOVERY_SERVICE_ID:config-server}
+      fail-fast: ${SPRING_CLOUD_CONFIG_FAIL_FAST:true}
+      retry:
+        useRandomPolicy: true
+        max-attempts: ${SPRING_CLOUD_CONFIG_RETRY_MAX_ATTEMPTS:6}
+        initial-interval: ${SPRING_CLOUD_CONFIG_RETRY_INTERVAL:1000}
+        max-interval: ${SPRING_CLOUD_CONFIG_RETRY_MAX_INTERVAL:6000}
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://eureka-server:8761/eureka/}
+  instance:
+    preferIpAddress: ${EUREKA_PREFER_IP_ADDRESS:true}
+    instance-id: "${spring.application.name}:${random.value}"
+    leaseRenewalIntervalInSeconds: ${EUREKA_LEASE_RENEWAL_INTERVAL:10}
+    leaseExpirationDurationInSeconds: ${EUREKA_LEASE_EXPIRATION_DURATION:30}
